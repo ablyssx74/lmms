@@ -49,7 +49,8 @@ class MainApplication : public QApplication
 public:
 	MainApplication(int& argc, char** argv);
 	bool event(QEvent* event) override;
-#ifdef LMMS_BUILD_HAIKU
+#if defined(LMMS_BUILD_HAIKU) || defined(LMMS_BUILD_LINUX)
+	//! (on Linux only does something with Qt's Haiku platform plugin, which Vitruvian's Qt has)
 	bool notify(QObject* receiver, QEvent* event) override;
 #endif
 #ifdef LMMS_BUILD_WIN32
@@ -67,7 +68,7 @@ public:
 	}
 private:
 	QString m_queuedFile;
-#ifdef LMMS_BUILD_HAIKU
+#if defined(LMMS_BUILD_HAIKU) || defined(LMMS_BUILD_LINUX)
 	//! the widget that accepted the drag it is being dragged over
 	QPointer<QObject> m_dragTarget;
 #endif

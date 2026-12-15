@@ -59,17 +59,26 @@ MainApplication::MainApplication(int& argc, char** argv) :
 #endif
 }
 
-#ifdef LMMS_BUILD_HAIKU
+#if defined(LMMS_BUILD_HAIKU) || defined(LMMS_BUILD_LINUX)
 bool MainApplication::notify(QObject* receiver, QEvent* event)
 {
+#ifndef LMMS_BUILD_HAIKU
+	// Vitruvian's Qt has Haiku's platform plugin (QT_QPA_PLATFORM=haiku;xcb), which has the faults below; with xcb (or any
+	// other platform) there is nothing to work around
+	static const bool haikuPlatform = QGuiApplication::platformName() == QLatin1String("haiku");
+	if (!haikuPlatform) { return QApplication::notify(receiver, event); }
+#endif
+
 	const auto type = event->type();
+	// (asked now: after the event the receiver may be gone, as it is after a deferred delete)
+	const bool receiverIsWidget = receiver->isWidgetType();
 
 	// Qt on Haiku sends the moves of the mouse without the buttons that are
 	// held down, although it knows that one is. Qt hands such moves only to the
 	// widgets that track the mouse, so the windows of LMMS could not be dragged by
 	// their title bars, and other widgets may be affected. Moves are given the
 	// buttons here, where the window gets them, before the widgets are given them.
-	if (type == QEvent::MouseMove && !receiver->isWidgetType())
+	if (type == QEvent::MouseMove && !receiverIsWidget)
 	{
 		const auto move = static_cast<QMouseEvent*>(event);
 		if (move->buttons() == Qt::NoButton && QGuiApplication::mouseButtons() != Qt::NoButton)
@@ -94,7 +103,7 @@ bool MainApplication::notify(QObject* receiver, QEvent* event)
 	// accepted.
 
 	// the window gets each drag event too, and passes it on to a widget
-	if (!receiver->isWidgetType()) { return result; }
+	if (!receiverIsWidget) { return result; }
 
 	switch (type)
 	{
