@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")"
 src=$(pwd)
 build=${BUILD:-$src/build}
-ver=${VERSION_OVERRIDE:-1.3.0~git20261126-2}
+ver=${VERSION_OVERRIDE:-1.3.0~git20261126-3}
 vos=$(dpkg-query -W -f='${Version}' vos)
 root=$(mktemp -d)
 chmod 755 "$root"
@@ -32,7 +32,7 @@ sort -u "$root/libs.txt" | while read -r l; do
 	case "$l" in "$app"*) continue ;; esac
 	dpkg -S "$(readlink -f "$l")" 2> /dev/null | grep -v '^diversion' | head -1 | cut -d: -f1
 done | sort -u | grep -v -E '^(libc6|libgcc-s1|libstdc\+\+6|libm6)$' > "$root/pkgs.txt" || true
-depends="vos (= $vos), libc6, libstdc++6, $(paste -sd, "$root/pkgs.txt" | sed 's/,/, /g')"
+depends="vos (>= 0.7.0+git250), vos (<< 0.8~), libc6, libstdc++6, $(paste -sd, "$root/pkgs.txt" | sed 's/,/, /g')"
 rm -f "$root/files.txt" "$root/libs.txt" "$root/pkgs.txt"
 
 mkdir -p "$root/DEBIAN" "$root/usr/bin" "$root/system/data/deskbar/menu/Applications" "$root/usr/share/doc/lmms-vitruvian"
